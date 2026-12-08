@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaka doğrula — tr-plaka</title>
+<meta name="description" content="Türkiye taşıt plakasını tarayıcında doğrula, biçimle, ilini ve ayrılmış serisini gör. Hiçbir yere gönderilmez.">
+<link rel="stylesheet" href="stil.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<main>
+  <h1>Plaka doğrula</h1>
+  <p class="alt">Türkiye taşıt plakasını doğrular, biçimler, ilini ve yönetmelikte ayrılmış serileri gösterir.</p>
+
+  <div class="kart">
+    <label for="plaka">Plaka</label>
+    <input id="plaka" type="text" autocomplete="off" spellcheck="false" value="34abc123" aria-describedby="sonuc">
+    <p id="sonuc" class="sonuc" aria-live="polite"></p>
+    <p class="soluk">Örnekler:
+      <a href="#" data-ornek="34abc123">34abc123</a> ·
+      <a href="#" data-ornek="06 CD 123">06 CD 123</a> ·
+      <a href="#" data-ornek="34 JAA 123">34 JAA 123</a> ·
+      <a href="#" data-ornek="34 ÇA 123">34 ÇA 123</a></p>
+  </div>
+
+  <p class="soluk">Geçerli olması plakanın kayıtlı olduğunu göstermez; yalnızca biçimin kurallara uyduğunu gösterir.
+    A, AA, AAA harfleri resmi araçlarda da sivillerde de kullanıldığı için resmi seri olarak işaretlenmez.</p>
+
+  <footer>Kaynak kodu ve Python kütüphanesi:
+    <a href="https://github.com/westrox1337/tr-plaka">github.com/westrox1337/tr-plaka</a></footer>
+</main>
+
+<script src="tr-plaka.js"></script>
+<script>
+  const giris = document.getElementById("plaka"), sonuc = document.getElementById("sonuc");
+  function guncelle() {
+    const d = giris.value;
+    if (!d.trim()) { sonuc.textContent = ""; return; }
+    const p = TrPlaka.plakaAyristir(d);
+    sonuc.className = "sonuc " + (p ? "iyi" : "kotu");
+    if (!p) {
+      sonuc.textContent = "Geçersiz plaka. İl kodu 01-81 olmalı; ardından altı düzenden biri gelmeli " +
+        "(AB 123, A 1234, ABC 12, AB 1234, A 12345, ABC 123). Ç Ğ İ Ö Ş Ü ve Q W X kullanılmaz.";
+      return;
+    }
+    sonuc.textContent = p.bicim + " — " + p.il + ", " + p.duzen +
+      (p.ozelAciklama ? ". Ayrılmış seri: " + p.ozelAciklama : "");
+  }
+  giris.addEventListener("input", guncelle);
+  document.querySelectorAll("[data-ornek]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault(); giris.value = a.dataset.ornek; guncelle(); giris.focus();
+  }));
+  guncelle();
+</script>
+</body>
+</html>
